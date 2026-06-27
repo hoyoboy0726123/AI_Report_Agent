@@ -73,12 +73,29 @@ class OllamaClient(LLMClient):
             if m.get("name")
         )
 
+    def capabilities(self, model):
+        """查 /api/show 取得模型真實能力(如 vision / tools / thinking)。
+
+        新版多模態模型(gemma3/4 等)名稱不含 llava/vl 等關鍵字,單靠
+        名稱會漏判;以官方回報的 capabilities 為準。
+        """
+        try:
+            data = self._post_json("/api/show", {"model": model}, timeout=self.timeout)
+        except Exception:
+            return []
+        return [str(c).lower() for c in (data.get("capabilities") or [])]
+
+    def _looks_vision_by_name(self, model):
+        return any(k in model.lower() for k in self.VISION_KEYWORDS)
+
     def list_vision_models(self):
-        return [
-            m
-            for m in self.list_models()
-            if any(k in m.lower() for k in self.VISION_KEYWORDS)
-        ]
+        out = []
+        for m in self.list_models():
+            caps = self.capabilities(m)
+            # 以 /api/show capabilities 為主;查不到時退回名稱關鍵字判斷
+            if ("vision" in caps) if caps else self._looks_vision_by_name(m):
+                out.append(m)
+        return out
 
     # ---- chat ----
 
