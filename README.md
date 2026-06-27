@@ -31,6 +31,7 @@ uv sync                                          # 方式一:uv,依 .python-vers
 ```
 
 > 📖 **完整圖文操作手冊** → [`docs/AI_Report_Agent_操作SOP.pdf`](docs/AI_Report_Agent_操作SOP.pdf)(每個畫面截圖 + 紅框標註 + 步驟)
+> 🏗️ **系統架構圖** → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)(Mermaid 架構圖 + 資料流 + 模組責任)
 
 ---
 
